@@ -116,70 +116,62 @@ class Solution {
 public:
     struct DSU {
         vector<int> master_who;
-        vector<int> friend_;
-        
-        DSU(int n) {
+        vector<int> friend_num;
+        int max;
+        DSU(int n){
             master_who.resize(n);
-            iota(master_who.begin(), master_who.end(), 0);
-            friend_.assign(n, 1);
+            iota(master_who.begin(),master_who.end(),0);
+            friend_num.assign(n,1);
         }
-
-        int find(int n) {
-            if (master_who[n] == n) return n;
-            return master_who[n] = find(master_who[n]);
+        int find_master(int n){
+            if(master_who[n]==n)return n;
+            else return master_who[n]=find_master(master_who[n]);
         }
-
-        // 把合并逻辑写好，记得操作的是老大（roots）
-        void unite(int root1, int root2) {
-            if (root1 != root2) {
-                // 按规模合并
-                if (friend_[root1] < friend_[root2]) {
-                    master_who[root1] = root2;
-                    friend_[root2] += friend_[root1];
-                } else {
-                    master_who[root2] = root1;
-                    friend_[root1] += friend_[root2];
-                }
+        void unite(int req1_master,int req2_master){
+            if(friend_num[req1_master]>=friend_num[req2_master]){
+                //2合并到1去
+                master_who[req2_master]=req1_master;
+                friend_num[req1_master]+=friend_num[req2_master];
+            }
+            else{
+                master_who[req1_master]=req2_master;
+                friend_num[req2_master]+=friend_num[req1_master];               
             }
         }
-
-        // 这里的 n1 和 n2 必须是已经找好的 rootU 和 rootV
-        bool isForbidden(int rootU, int rootV, const vector<vector<int>>& restrictions) {
-            for (const vector<int>& res : restrictions) {
-                int rootX = find(res[0]); 
-                int rootY = find(res[1]);
-                if ((rootX == rootU && rootY == rootV) || (rootX == rootV && rootY == rootU)) {
-                    return true; 
+        bool is_forbiden(int m1, int m2, const vector<vector<int>>& restrictions){
+            for(const vector<int>& res : restrictions){
+                // 找到禁忌名单里这两个人的当前老大
+                int r1 = find_master(res[0]);
+                int r2 = find_master(res[1]);
+                
+                // 如果禁忌两人的老大 刚好是我们要合并的这两个老大
+                if((r1 == m1 && r2 == m2) || (r1 == m2 && r2 == m1)){
+                    return true; // 绝对不能合并
                 }
             }
             return false;
         }
+
     };
 
     vector<bool> friendRequests(int n, vector<vector<int>>& restrictions, vector<vector<int>>& requests) {
         DSU d(n);
+        int master1;
+        int master2;
+        bool if_;
         vector<bool> out;
-
-        for (const vector<int>& req : requests) {
-            // 1. 先找到这两个请求者的最高老大
-            int rootU = d.find(req[0]);
-            int rootV = d.find(req[1]);
-
-            // 如果已经是一伙的，直接成功
-            if (rootU == rootV) {
+        for(const vector<int>&req:requests){
+            master1=d.find_master(req[0]);
+            master2=d.find_master(req[1]);
+            if(master1==master2){
+                //直接返回true，啥操作都不用
                 out.push_back(true);
-                continue;
             }
-
-            // 2. 检查如果合并这两个老大会不会触犯禁忌
-            if (d.isForbidden(rootU, rootV, restrictions)) {
-                out.push_back(false); // 禁止加好友
-            } else {
-                // 3. 重点：如果不禁止，一定要真正合并这两个帮派！
-                d.unite(rootU, rootV);
-                out.push_back(true);
+            else{
+                if_=d.is_forbiden(master1,master2,restrictions);
+                if_? out.push_back(false) : (d.unite(master1, master2), out.push_back(true));
             }
         }
-        return out; // 别忘了返回结果
+        return out;
     }
 };
