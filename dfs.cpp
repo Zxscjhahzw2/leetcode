@@ -115,7 +115,7 @@ public:
     void dfs(int now_node, const vector<vector<pair<int,int>>>& table) {
         // 1. 标记当前节点已访问
         visited[now_node] = true;
-
+        
         // 2. 遍历邻居
         for(const auto& it : table[now_node]) {
             int next_node = it.first;
@@ -142,6 +142,77 @@ public:
         }
          dfs(1, table);
         return minvalue;
+        
+    }
+};
+
+
+/*
+给定一个 row x col 的二维网格地图 grid ，其中：grid[i][j] = 1 表示陆地， grid[i][j] = 0 表示水域。
+
+网格中的格子 水平和垂直 方向相连（对角线方向不相连）。整个网格被水完全包围，但其中恰好有一个岛屿
+（或者说，一个或多个表示陆地的格子相连组成的岛屿）。
+
+岛屿中没有“湖”（“湖” 指水域在岛屿内部且不和岛屿周围的水相连）。格子是边长为 1 的正方形。网格为长方形，且宽度和高度均不超过 100 。计算这个岛屿的周长。
+*/
+
+class Solution {
+public:
+    int sum=0;
+void dfs(int r, int c, vector<vector<int>>& grid, int &sum) {
+    // 统一检查：不管是哪个方向过来的，只要满足这两个条件，周长就加 1
+    if (r < 0 || r >= grid.size() || c < 0 || c >= grid[0].size() || grid[r][c] == 0) {
+        sum += 1;
+        return;
+    }
+
+    // 如果是已经访问过的陆地，直接返回
+    if (grid[r][c] == 2) {
+        return;
+    }
+
+    // 标记已访问
+    grid[r][c] = 2;
+
+    // 无脑向四个方向递归即可
+    dfs(r - 1, c, grid, sum); // 上
+    dfs(r + 1, c, grid, sum); // 下
+    dfs(r, c - 1, grid, sum); // 左
+    dfs(r, c + 1, grid, sum); // 右
+}
+    int islandPerimeter(vector<vector<int>>& grid) {
+        int r=-1;
+        int c=-1;
+        for(auto &block:grid){
+            auto it=find(block.begin(), block.end(), 1); 
+            if(it!=block.end()){
+                r = &block - &grid[0]; 
+                c=distance(block.begin(),it);
+            }
+        }
+        if(r==-1)return 0;
+        dfs(r,c,grid,sum);
+        return sum;
+    }
+};
+
+/*
+给你一个整数 n 。现有一个包含 n 个顶点的 无向 图，顶点按从 0 到 n - 1 编号。
+给你一个二维整数数组 edges 其中 edges[i] = [ai, bi] 表示顶点 ai 和 bi 之间存在一条 无向 边。
+返回图中 完全连通分量 的数量。
+如果在子图中任意两个顶点之间都存在路径，并且子图中没有任何一个顶点与子图外部的顶点共享边，
+则称其为 连通分量 。
+如果连通分量中每对节点之间都存在一条边，则称其为 完全连通分量 。
+*/
+
+class Solution {
+public:
+    int countCompleteComponents(int n, vector<vector<int>>& edges) {
+       vector<vector<int>> table(n);
+        for(auto&it:edges){
+            table[it[0]].push_back(it[1]);
+            table[it[1]].push_back(it[0]);
+        }
         
     }
 };
